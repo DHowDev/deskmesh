@@ -1,0 +1,7 @@
+# DeskMesh macOS profile (preview)
+
+This is the MacBook AeroSpace baseline, including its six modes, workspace banks, window rules, and Command/leader keybindings. Imported from AeroSpace 0.21.3-Beta (config version 2), whose application bundles its upstream `default-config.toml`. This template is **not** a drop-in installer. The Karabiner fragment contains the shared local-navigation and modifier rules, not the entire owner-specific profile.
+
+Render `@DESKMESH_HOME@` to the target user's absolute home and `@DESKMESH_LINUX_PEER@` to a locally configured peer identifier. Review all `exec-and-forget` and Karabiner `shell_command` entries: named helpers for workspace routing, focus handoff, screenshots, gateway, and paste are per-host dependencies and aren't shipped by this preview. Do not activate the template until the necessary helpers are installed or the corresponding optional bindings are disabled. No raw device settings, endpoint addresses, private keys, or paired-host certificates belong in this public profile.
+
+Expected interaction: Command+Left/Right focuses a local window first. At the paired horizontal edge it transfers input via Lan Mouse to the other desktop; at an outer edge it does nothing. The Linux return uses Super+Right. An OFF peer must not be silently re-enabled. Check ordinary pointer crossing, each keyboard direction, and return/recovery before fleet rollout.

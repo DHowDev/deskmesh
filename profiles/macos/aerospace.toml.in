@@ -1,0 +1,379 @@
+# AeroSpace: two monitor-local workspace banks with Command+Caps leaders
+config-version = 2
+start-at-login = true
+auto-reload-config = true
+after-startup-command = []
+persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20']
+# Disabled 2026-08-17: Hermes workspace callback raced focus and pulled workspace 1 back to 4.
+# exec-on-workspace-change = ['@DESKMESH_HOME@/.local/bin/hermes-workspace-companion']
+
+# Focus changes only when you click a window or use the keyboard. Native sloppy
+# focus could hand input to a RustDesk viewer merely because its window moved
+# under a stationary pointer during tiling/workspace changes.
+focus-follows-mouse.enabled = false
+
+on-focus-changed = [
+  'exec-and-forget @DESKMESH_HOME@/bin/aero-mode-sync',
+]
+
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'vertical'
+enable-normalization-flatten-containers = true
+enable-normalization-opposite-orientation-for-nested-containers = true
+
+on-window-detected = [
+  # Utility and communications windows never consume the tiling tree.
+  { if.app-id = 'com.apple.finder', run = 'layout floating' },
+  { if.app-id = 'com.apple.MobileSMS', run = 'layout floating' },
+  { if.app-id = 'com.apple.systempreferences', run = 'layout floating' },
+  { if.app-id = 'com.apple.calculator', run = 'layout floating' },
+  { if.app-id = 'com.apple.QuickTimePlayerX', run = 'layout floating' },
+
+  # Keep Telegram's one normal chat window tiled; float every other Telegram
+  # window (media viewers, photos, videos, dialogs) regardless of its title.
+  { if.app-id = 'ru.keepcoder.Telegram', if.window-title-regex-substring = '^Telegram( @.*)?$', run = 'layout tiling' },
+  { if.app-id = 'ru.keepcoder.Telegram', run = 'layout floating' },
+
+  # Exempt compact Hermes windows from the full-app rule. HUD owns its native
+  # panel behavior; the callback places and tiles Tile mode after creation.
+  { if.app-id = 'com.nousresearch.hermes', if.window-title-regex-substring = '^Hermes (Companion|HUD)$', run = 'exec-and-forget /usr/bin/true' },
+  { if.app-id = 'com.nousresearch.hermes', run = 'move-node-to-workspace 1' },
+
+  # Let AeroSpace place ordinary tiled windows. Forced left/right moves created
+  # deep nested splits that left awkward space after closing a window.
+  { if.app-id = 'com.brave.Browser', run = 'layout tiling' },
+]
+
+[gaps]
+inner.horizontal = 0
+inner.vertical = 0
+outer.left = 0
+outer.bottom = 0
+outer.top = 0
+outer.right = 0
+
+# Fixed monitor banks: M1/built-in owns 1-10; M2/V156F1 owns 11-20.
+[workspace-to-monitor-force-assignment]
+# Bank by ROLE, not by a specific product name. The external display has been
+# seen as both V156F1 and KF29R; hardcoding one name silently broke the
+# Command+Caps leader with result=unknown-monitor. built-in owns 1-10.
+1 = 'built-in'
+2 = 'built-in'
+3 = 'built-in'
+4 = 'built-in'
+5 = 'built-in'
+6 = 'built-in'
+7 = 'built-in'
+8 = 'built-in'
+9 = 'built-in'
+10 = 'built-in'
+11 = 'secondary'
+12 = 'secondary'
+13 = 'secondary'
+14 = 'secondary'
+15 = 'secondary'
+16 = 'secondary'
+17 = 'secondary'
+18 = 'secondary'
+19 = 'secondary'
+20 = 'secondary'
+
+# Karabiner enters mac directly. D enters mac-move; old Shift-Caps enters a screenshot guard.
+# Native gateway Herdr: Mac-local UI/notifications/sound, gateway-owned PTYs.
+[mode.main.binding]
+ctrl-alt-space = 'exec-and-forget @DESKMESH_HOME@/bin/herdr-gateway-window'
+ctrl-alt-v = 'exec-and-forget @DESKMESH_HOME@/bin/nixpaste'
+# Native leader for remote/shared keyboards (Linux peer Keychron over Lan Mouse).
+# Karabiner only sees physical local devices, so the Cmd+Caps leader cannot be
+# reached from an injected keyboard. AeroSpace binds itself, so this chord works
+# from any source and lands in the same mode.mac tree.
+cmd-space = 'mode mac'
+
+# Direct Command bindings: match Linux/Omarchy where Command arrives as SUPER.
+# Command alone is the window-manager modifier on both machines.
+cmd-esc = 'mode main'
+cmd-1 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 1'
+cmd-2 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 2'
+cmd-3 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 3'
+cmd-4 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 4'
+cmd-5 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 5'
+cmd-6 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 6'
+cmd-7 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 7'
+cmd-8 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 8'
+cmd-9 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 9'
+cmd-0 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 10'
+cmd-shift-1 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1'
+cmd-shift-2 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2'
+cmd-shift-3 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3'
+cmd-shift-4 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4'
+cmd-shift-5 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5'
+cmd-shift-6 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 6'
+cmd-shift-7 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 7'
+cmd-shift-8 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 8'
+cmd-shift-9 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 9'
+cmd-shift-0 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 10'
+cmd-h = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left'
+cmd-j = 'layout tiles horizontal vertical'
+cmd-k = 'focus up'
+cmd-l = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right'
+cmd-left = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left'
+cmd-down = 'focus down'
+cmd-up = 'focus up'
+cmd-right = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right'
+cmd-shift-h = 'move left'
+cmd-shift-j = 'move down'
+cmd-shift-k = 'move up'
+cmd-shift-l = 'move right'
+cmd-f = 'layout floating tiling'
+cmd-r = ['flatten-workspace-tree', 'layout --root tiles horizontal', 'balance-sizes']
+
+# Direct Lan Mouse fallbacks: injected Linux peer input bypasses Karabiner.
+# Karabiner handles these chords for Mac-attached keyboards. AeroSpace handles
+# the same chords when they arrive as injected Lan Mouse events.
+cmd-shift-s = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-screenshot mac'
+cmd-ctrl-shift-s = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-screenshot @DESKMESH_LINUX_PEER@'
+
+
+[mode.ghostty.binding]
+# Same as main, plus Cmd-V = smart paste into NixOS (images -> path, text -> text). Set by on-focus-changed.
+ctrl-alt-space = 'exec-and-forget @DESKMESH_HOME@/bin/herdr-gateway-window'
+ctrl-alt-v = 'exec-and-forget @DESKMESH_HOME@/bin/nixpaste'
+# Native leader for remote/shared keyboards (Linux peer Keychron over Lan Mouse).
+# Karabiner only sees physical local devices, so the Cmd+Caps leader cannot be
+# reached from an injected keyboard. AeroSpace binds itself, so this chord works
+# from any source and lands in the same mode.mac tree.
+cmd-space = 'mode mac'
+
+# Direct Command bindings: match Linux/Omarchy where Command arrives as SUPER.
+# Command alone is the window-manager modifier on both machines.
+cmd-esc = 'mode main'
+cmd-1 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 1'
+cmd-2 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 2'
+cmd-3 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 3'
+cmd-4 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 4'
+cmd-5 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 5'
+cmd-6 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 6'
+cmd-7 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 7'
+cmd-8 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 8'
+cmd-9 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 9'
+cmd-0 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 10'
+cmd-shift-1 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1'
+cmd-shift-2 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2'
+cmd-shift-3 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3'
+cmd-shift-4 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4'
+cmd-shift-5 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5'
+cmd-shift-6 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 6'
+cmd-shift-7 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 7'
+cmd-shift-8 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 8'
+cmd-shift-9 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 9'
+cmd-shift-0 = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 10'
+cmd-h = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left'
+cmd-j = 'layout tiles horizontal vertical'
+cmd-k = 'focus up'
+cmd-l = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right'
+cmd-left = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left'
+cmd-down = 'focus down'
+cmd-up = 'focus up'
+cmd-right = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right'
+cmd-shift-h = 'move left'
+cmd-shift-j = 'move down'
+cmd-shift-k = 'move up'
+cmd-shift-l = 'move right'
+cmd-f = 'layout floating tiling'
+cmd-r = ['flatten-workspace-tree', 'layout --root tiles horizontal', 'balance-sizes']
+
+# Direct Lan Mouse fallbacks: injected Linux peer input bypasses Karabiner.
+# Karabiner handles these chords for Mac-attached keyboards. AeroSpace handles
+# the same chords when they arrive as injected Lan Mouse events.
+cmd-shift-s = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-screenshot mac'
+cmd-ctrl-shift-s = 'exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-screenshot @DESKMESH_LINUX_PEER@'
+cmd-v = 'exec-and-forget @DESKMESH_HOME@/bin/nixpaste'
+
+[mode.rustdesk.binding]
+
+# Command+Caps leader: monitor-local workspace switching and tile control.
+[mode.mac.binding]
+esc = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-escape', 'mode main']
+q = 'mode main'
+s = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-screenshot mac', 'mode main']
+d = 'mode mac-move'
+cmd-d = 'mode mac-move'
+1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 1', 'mode main']
+cmd-1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 1', 'mode main']
+2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 2', 'mode main']
+cmd-2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 2', 'mode main']
+3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 3', 'mode main']
+cmd-3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 3', 'mode main']
+4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 4', 'mode main']
+cmd-4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 4', 'mode main']
+5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 5', 'mode main']
+cmd-5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 5', 'mode main']
+6 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 6', 'mode main']
+cmd-6 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 6', 'mode main']
+7 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 7', 'mode main']
+cmd-7 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 7', 'mode main']
+8 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 8', 'mode main']
+cmd-8 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 8', 'mode main']
+9 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 9', 'mode main']
+cmd-9 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 9', 'mode main']
+0 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 10', 'mode main']
+cmd-0 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace switch 10', 'mode main']
+h = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left', 'mode main']
+cmd-h = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left', 'mode main']
+j = ['focus down', 'mode main']
+cmd-j = ['focus down', 'mode main']
+k = ['focus up', 'mode main']
+cmd-k = ['focus up', 'mode main']
+l = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right', 'mode main']
+cmd-l = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right', 'mode main']
+left = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left', 'mode main']
+cmd-left = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff left', 'mode main']
+down = ['focus down', 'mode main']
+cmd-down = ['focus down', 'mode main']
+up = ['focus up', 'mode main']
+cmd-up = ['focus up', 'mode main']
+right = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right', 'mode main']
+cmd-right = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-mac-focus-or-handoff right', 'mode main']
+x = ['layout tiles horizontal', 'mode main']
+cmd-x = ['layout tiles horizontal', 'mode main']
+v = ['layout tiles vertical', 'mode main']
+cmd-v = ['layout tiles vertical', 'mode main']
+t = ['layout tiles horizontal vertical', 'mode main']
+cmd-t = ['layout tiles horizontal vertical', 'mode main']
+f = ['layout floating tiling', 'mode main']
+cmd-f = ['layout floating tiling', 'mode main']
+b = ['balance-sizes', 'mode main']
+cmd-b = ['balance-sizes', 'mode main']
+r = ['flatten-workspace-tree', 'layout --root tiles horizontal', 'balance-sizes', 'mode main']
+cmd-r = ['flatten-workspace-tree', 'layout --root tiles horizontal', 'balance-sizes', 'mode main']
+w = ['close', 'flatten-workspace-tree', 'layout --root tiles horizontal', 'balance-sizes', 'mode main']
+cmd-w = ['close', 'flatten-workspace-tree', 'layout --root tiles horizontal', 'balance-sizes', 'mode main']
+m = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-summon-messages', 'mode main']
+cmd-m = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-summon-messages', 'mode main']
+o = ['focus-monitor --wrap-around next', 'mode main']
+cmd-o = ['focus-monitor --wrap-around next', 'mode main']
+tab = ['focus-back-and-forth || workspace-back-and-forth', 'mode main']
+cmd-tab = ['focus-back-and-forth || workspace-back-and-forth', 'mode main']
+f3 = ['exec-and-forget /usr/bin/open -a "Mission Control"', 'mode main']
+
+# Command+Shift+Caps moves the focused window locally; its 4 binding also suppresses screenshots.
+[mode.mac-shift-move.binding]
+esc = 'mode main'
+q = 'mode main'
+1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+shift-1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+cmd-1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+cmd-shift-1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+shift-2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+cmd-2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+cmd-shift-2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+shift-3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+cmd-3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+cmd-shift-3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+shift-4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+cmd-4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+cmd-shift-4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+shift-5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+cmd-5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+cmd-shift-5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+6 = 'mode main'
+shift-6 = 'mode main'
+cmd-6 = 'mode main'
+cmd-shift-6 = 'mode main'
+7 = 'mode main'
+shift-7 = 'mode main'
+cmd-7 = 'mode main'
+cmd-shift-7 = 'mode main'
+8 = 'mode main'
+shift-8 = 'mode main'
+cmd-8 = 'mode main'
+cmd-shift-8 = 'mode main'
+9 = 'mode main'
+shift-9 = 'mode main'
+cmd-9 = 'mode main'
+cmd-shift-9 = 'mode main'
+0 = 'mode main'
+shift-0 = 'mode main'
+cmd-0 = 'mode main'
+cmd-shift-0 = 'mode main'
+
+# Command+Caps, then D: local-bank window moves and tile/monitor movement.
+[mode.mac-move.binding]
+esc = 'mode main'
+q = 'mode main'
+1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+shift-1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+cmd-1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+cmd-shift-1 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 1', 'mode main']
+2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+shift-2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+cmd-2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+cmd-shift-2 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 2', 'mode main']
+3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+shift-3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+cmd-3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+cmd-shift-3 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 3', 'mode main']
+4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+shift-4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+cmd-4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+cmd-shift-4 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 4', 'mode main']
+5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+shift-5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+cmd-5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+cmd-shift-5 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 5', 'mode main']
+6 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 6', 'mode main']
+shift-6 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 6', 'mode main']
+cmd-6 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 6', 'mode main']
+cmd-shift-6 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 6', 'mode main']
+7 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 7', 'mode main']
+shift-7 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 7', 'mode main']
+cmd-7 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 7', 'mode main']
+cmd-shift-7 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 7', 'mode main']
+8 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 8', 'mode main']
+shift-8 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 8', 'mode main']
+cmd-8 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 8', 'mode main']
+cmd-shift-8 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 8', 'mode main']
+9 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 9', 'mode main']
+shift-9 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 9', 'mode main']
+cmd-9 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 9', 'mode main']
+cmd-shift-9 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 9', 'mode main']
+0 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 10', 'mode main']
+shift-0 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 10', 'mode main']
+cmd-0 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 10', 'mode main']
+cmd-shift-0 = ['exec-and-forget @DESKMESH_HOME@/.local/bin/hermes-aerospace-workspace move 10', 'mode main']
+h = ['move left', 'mode main']
+shift-h = ['move left', 'mode main']
+cmd-h = ['move left', 'mode main']
+cmd-shift-h = ['move left', 'mode main']
+j = ['move down', 'mode main']
+shift-j = ['move down', 'mode main']
+cmd-j = ['move down', 'mode main']
+cmd-shift-j = ['move down', 'mode main']
+k = ['move up', 'mode main']
+shift-k = ['move up', 'mode main']
+cmd-k = ['move up', 'mode main']
+cmd-shift-k = ['move up', 'mode main']
+l = ['move right', 'mode main']
+shift-l = ['move right', 'mode main']
+cmd-l = ['move right', 'mode main']
+cmd-shift-l = ['move right', 'mode main']
+left = ['move-node-to-monitor --focus-follows-window left', 'mode main']
+shift-left = ['move-node-to-monitor --focus-follows-window left', 'mode main']
+cmd-left = ['move-node-to-monitor --focus-follows-window left', 'mode main']
+cmd-shift-left = ['move-node-to-monitor --focus-follows-window left', 'mode main']
+down = ['move-node-to-monitor --focus-follows-window down', 'mode main']
+shift-down = ['move-node-to-monitor --focus-follows-window down', 'mode main']
+cmd-down = ['move-node-to-monitor --focus-follows-window down', 'mode main']
+cmd-shift-down = ['move-node-to-monitor --focus-follows-window down', 'mode main']
+up = ['move-node-to-monitor --focus-follows-window up', 'mode main']
+shift-up = ['move-node-to-monitor --focus-follows-window up', 'mode main']
+cmd-up = ['move-node-to-monitor --focus-follows-window up', 'mode main']
+cmd-shift-up = ['move-node-to-monitor --focus-follows-window up', 'mode main']
+right = ['move-node-to-monitor --focus-follows-window right', 'mode main']
+shift-right = ['move-node-to-monitor --focus-follows-window right', 'mode main']
+cmd-right = ['move-node-to-monitor --focus-follows-window right', 'mode main']
+cmd-shift-right = ['move-node-to-monitor --focus-follows-window right', 'mode main']
