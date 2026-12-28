@@ -179,6 +179,10 @@ lanmouse-suite screenshot pull PEER_ID '/configured/export/root/capture.png' --c
 
 The remote path is sent as JSON on stdin to a fixed SSH command, not interpolated. SSH stdout is read by a bounded streaming runner that buffers at most `max_bytes+1` payload bytes and terminates overflow. On POSIX, export traversal opens each component root-relative with no-follow flags, then validates/reads the already-open regular-file descriptor; symlinks are refused. Windows screenshot export currently fails closed because safe junction/reparse-point traversal needs a native handle implementation; Windows clipboard sync remains supported. The receiver uses a safe leaf and atomic root-confined write; an identical basename intentionally replaces the previous inbox copy atomically.
 
+### Shared microphone
+
+A Linux computer can share one input of its audio interface with other computers over SSH, where it appears as a microphone. This is an opt-in set of scripts for Linux and macOS receivers; see [Shared microphone](docs/SHARED_MICROPHONE.md).
+
 ## Safe migration from an ad-hoc setup
 
 1. Run the platform installer **without** activation. Leave the existing daemon/helpers authoritative and do not delete or disable them.
