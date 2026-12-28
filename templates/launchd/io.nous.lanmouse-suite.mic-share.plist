@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>Label</key><string>io.nous.lanmouse-suite.mic-share</string>
+<key>ProgramArguments</key><array>
+<string>@PYTHON_WITH_SOUNDDEVICE@</string><string>@HOME@/.local/bin/mic-share-receive-macos.py</string>
+<string>--host</string><string>@USER_AT_HOST@</string>
+<string>--identity</string><string>@HOME@/.ssh/id_ed25519_mic_share</string>
+<string>--device</string><string>BlackHole 16ch</string>
+</array>
+<key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
+<key>StandardOutPath</key><string>@HOME@/Library/Logs/mic-share.log</string>
+<key>StandardErrorPath</key><string>@HOME@/Library/Logs/mic-share.log</string>
+</dict></plist>
